@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GTRX – Sistema de Assinaturas Corporativas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-gtr">GTR</span><span class="logo-x">X</span>
+        <span class="logo-sub">Tecnologia e Engenharia</span>
+      </div>
+      <div class="header-title">
+        <h1>Sistema de Assinaturas Corporativas</h1>
+        <p>Gere sua assinatura de e-mail em segundos</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="page-col">
+
+      <!-- FORMULÁRIO -->
+      <div class="card">
+        <h2 class="card-title">Dados do Colaborador</h2>
+
+        <!-- Upload de foto -->
+        <div class="field-group">
+          <label class="field-label">Foto do Funcionário <span class="req">*</span></label>
+          <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Clique ou arraste para enviar foto">
+            <div id="drop-placeholder" class="drop-placeholder">
+              <svg viewBox="0 0 48 48"><path d="M24 8a8 8 0 018 8 10 10 0 010 20H14A10 10 0 1114 16a8 8 0 0110-8z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M24 28v-8m-4 4l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <p>Arraste a foto aqui ou <strong>clique para selecionar</strong></p>
+              <span>PNG, JPG ou WEBP • máx. 5 MB</span>
+            </div>
+            <img id="foto-thumb" class="foto-thumb hidden" alt="foto" />
+            <button id="btn-remover-foto" class="btn-remover-foto hidden" type="button">✕</button>
+          </div>
+          <input type="file" id="input-foto" accept="image/*" class="hidden" />
+        </div>
+
+        <!-- Nome/Sobrenome -->
+        <div class="field-group">
+          <label class="field-label" for="nome">Nome/Sobrenome <span class="req">*</span></label>
+          <input type="text" id="nome" class="field-input" placeholder="Ex: Isabele Chagas" maxlength="80" />
+          <span class="field-error" id="err-nome"></span>
+        </div>
+
+        <!-- Cargo -->
+        <div class="field-group">
+          <label class="field-label" for="cargo">Cargo <span class="req">*</span></label>
+          <select id="cargo" class="field-input">
+            <option value="">Selecione o cargo...</option>
+            <option>Assistente Administrativo</option>
+            <option>Assistente Financeiro</option>
+            <option>Analista Administrativo</option>
+            <option>Analista Financeiro</option>
+            <option>Desenvolvedor</option>
+            <option>Coordenador</option>
+            <option>Supervisor</option>
+            <option>Gerente</option>
+            <option>Diretor</option>
+            <option>Comercial</option>
+            <option>Marketing</option>
+            <option>Recursos Humanos</option>
+            <option>Jurídico</option>
+            <option>Suporte Técnico</option>
+            <option value="Outro">Outro</option>
+          </select>
+          <span class="field-error" id="err-cargo"></span>
+        </div>
+
+        <!-- Cargo outro -->
+        <div class="field-group hidden" id="grupo-cargo-outro">
+          <label class="field-label" for="cargo-outro">Especifique o Cargo <span class="req">*</span></label>
+          <input type="text" id="cargo-outro" class="field-input" placeholder="Digite o cargo..." maxlength="60" />
+          <span class="field-error" id="err-cargo-outro"></span>
+        </div>
+
+        <!-- Departamento -->
+        <div class="field-group">
+          <label class="field-label" for="departamento">Departamento <span class="req">*</span></label>
+          <select id="departamento" class="field-input">
+            <option value="">Selecione o departamento...</option>
+            <option>Administrativo</option>
+            <option>Financeiro</option>
+            <option>Comercial</option>
+            <option>Marketing</option>
+            <option>Recursos Humanos</option>
+            <option>Tecnologia da Informação</option>
+            <option>Jurídico</option>
+            <option>Operações</option>
+          </select>
+          <span class="field-error" id="err-departamento"></span>
+        </div>
+
+        <!-- Telefone -->
+        <div class="field-group">
+          <label class="field-label" for="telefone">Telefone <span class="req">*</span></label>
+          <input type="tel" id="telefone" class="field-input" placeholder="(00) 00000-0000" maxlength="16" />
+          <span class="field-error" id="err-telefone"></span>
+        </div>
+
+        <!-- E-mail -->
+        <div class="field-group">
+          <label class="field-label" for="email">E-mail Corporativo <span class="req">*</span></label>
+          <input type="email" id="email" class="field-input" placeholder="nome@gtrx.com.br" maxlength="100" />
+          <span class="field-error" id="err-email"></span>
+        </div>
+
+        <button id="btn-criar" class="btn btn-primary btn-block">
+          <svg viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z"/></svg>
+          CRIAR ASSINATURA
+        </button>
+      </div>
+
+      <!-- CARD RESULTADO -->
+      <div id="card-resultado" class="card hidden">
+        <h2 class="card-title">Assinatura Gerada</h2>
+
+        <!-- ======================================================
+             BLOCO DA ASSINATURA — capturado pelo html2canvas
+             Layout idêntico ao modelo fornecido
+        ====================================================== -->
+        <div id="assinatura-render" class="ass-wrap">
+
+          <!-- Coluna esquerda: logo circular GTRX -->
+          <div class="ass-logo-col">
+            <div class="ass-logo-ring-outer">
+              <div class="ass-logo-ring-inner">
+                <img id="ass-foto" class="ass-logo-img" src="" alt="foto" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Divisor vertical laranja -->
+          <div class="ass-divisor"></div>
+
+          <!-- Coluna direita: informações -->
+          <div class="ass-info-col">
+            <p class="ass-nome" id="ass-nome"></p>
+            <p class="ass-cargo-text" id="ass-cargo-text"></p>
+
+            <div class="ass-linhas">
+
+              <!-- Telefone -->
+              <div class="ass-linha">
+                <span class="ass-ic ass-ic-tel">
+                  <svg viewBox="0 0 20 20"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/></svg>
+                </span>
+                <span class="ass-tel-txt" id="ass-tel"></span>
+              </div>
+
+              <!-- E-mail -->
+              <div class="ass-linha" id="ass-linha-email">
+                <span class="ass-ic">
+                  <svg viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+                </span>
+                <span id="ass-email"></span>
+              </div>
+
+              <!-- Site -->
+              <div class="ass-linha">
+                <span class="ass-ic">
+                  <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.083 9h1.946c.089-1.546.383-2.97.837-4.118A6.004 6.004 0 004.083 9zM10 2a8 8 0 100 16A8 8 0 0010 2zm0 2c-.076 0-.232.032-.465.262-.238.234-.497.623-.737 1.182-.389.907-.673 2.142-.766 3.556h3.936c-.093-1.414-.377-2.649-.766-3.556-.24-.56-.5-.948-.737-1.182C10.232 4.032 10.076 4 10 4zm3.971 5c-.089-1.546-.383-2.97-.837-4.118A6.004 6.004 0 0115.917 9h-1.946zm-2.003 2H8.032c.093 1.414.377 2.649.766 3.556.24.56.5.948.737 1.182.233.23.389.262.465.262.076 0 .232-.032.465-.262.238-.234.498-.623.737-1.182.389-.907.673-2.142.766-3.556zm1.166 4.118c.454-1.147.748-2.572.837-4.118h1.946a6.004 6.004 0 01-2.783 4.118zm-6.268 0C6.412 13.97 6.118 12.546 6.03 11H4.083a6.004 6.004 0 002.783 4.118z" clip-rule="evenodd"/></svg>
+                </span>
+                <span>www.gtrx.com.br</span>
+              </div>
+
+              <!-- Endereço -->
+              <div class="ass-linha">
+                <span class="ass-ic">
+                  <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+                </span>
+                <span>Travessa da Ajuda, 1, edif. Martins Catharino, Sala 806, Centro Histórico, Salvador - BA. CEP: 40.026-038.</span>
+              </div>
+
+            </div>
+          </div>
+
+        </div><!-- /#assinatura-render -->
+
+        <!-- Botões -->
+        <div class="btn-group-pos">
+          <button id="btn-baixar" class="btn btn-outline">
+            <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+            Baixar PNG
+          </button>
+          <button id="btn-copiar" class="btn btn-outline">
+            <svg viewBox="0 0 20 20"><path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"/><path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z"/></svg>
+            Copiar Assinatura
+          </button>
+          <button id="btn-nova" class="btn btn-ghost">
+            <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+            Nova Assinatura
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
